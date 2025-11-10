@@ -1,0 +1,3 @@
+https://mmlab.ie.cuhk.edu.hk/projects/DeepFashion.html
+
+pip install opencv-python mediapipe diffusers transformers accelerate torch pillow
