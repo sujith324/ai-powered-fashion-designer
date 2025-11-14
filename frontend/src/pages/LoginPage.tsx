@@ -1,6 +1,7 @@
-import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowRight, FaUserPlus, FaGoogle, FaGithub, FaStar } from "react-icons/fa";
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowRight, FaUserPlus, FaStar } from "react-icons/fa";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -9,28 +10,53 @@ export default function LoginPage() {
         password: ""
     });
     const [isLoading, setIsLoading] = useState(false);
-    const [rememberMe, setRememberMe] = useState(false);
+    
 
-    const handleChange = (e) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
     };
 
-    const handleSubmit = async (e) => {
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        setIsLoading(false);
-        // Handle login logic here
-    };
 
-    const socialLogins = [
-        { icon: FaGoogle, name: "Google", color: "bg-red-500 hover:bg-red-600" },
-        { icon: FaGithub, name: "GitHub", color: "bg-gray-800 hover:bg-gray-900" }
-    ];
+        try {
+            const response = await fetch("http://127.0.0.1:8000/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: formData.email,
+                    password: formData.password
+                })
+            });
+
+            const data = await response.json();
+            setIsLoading(false);
+
+            if (response.ok) {
+                alert("Login Successful 🎉");
+
+            
+                localStorage.setItem("user", JSON.stringify(data.user));
+
+                navigate("/"); 
+            }
+            else {
+                alert(data.message || "Login failed");
+            }
+
+        } catch (error) {
+            setIsLoading(false);
+            alert("Server error. Try again later.");
+        }
+    };
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:via-orange-900/20 dark:to-yellow-900/20 flex items-center justify-center p-4">
@@ -112,27 +138,7 @@ export default function LoginPage() {
                                 </div>
                             </div>
 
-                            {/* Remember Me & Forgot Password */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center space-x-3">
-                                    <input
-                                        type="checkbox"
-                                        id="remember"
-                                        checked={rememberMe}
-                                        onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
-                                    />
-                                    <label htmlFor="remember" className="text-sm text-gray-600 dark:text-gray-400">
-                                        Remember me
-                                    </label>
-                                </div>
-                                <Link
-                                    to="/forgot-password"
-                                    className="text-sm text-orange-500 hover:text-orange-600 font-medium transition-colors duration-300"
-                                >
-                                    Forgot password?
-                                </Link>
-                            </div>
+                            
 
                             {/* Submit Button */}
                             <button
@@ -154,34 +160,7 @@ export default function LoginPage() {
                             </button>
                         </form>
 
-                        {/* Social Login Divider */}
-                        <div className="mt-8">
-                            <div className="relative">
-                                <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                                </div>
-                                <div className="relative flex justify-center text-sm">
-                                    <span className="px-2 bg-white/80 dark:bg-gray-800/80 text-gray-500">Or continue with</span>
-                                </div>
-                            </div>
-
-                            {/* Social Login Buttons */}
-                            <div className="mt-4 grid grid-cols-2 gap-3">
-                                {socialLogins.map((social, index) => {
-                                    const Icon = social.icon;
-                                    return (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            className={`w-full ${social.color} text-white py-3 px-4 rounded-2xl font-medium transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-                                        >
-                                            <Icon className="text-white" />
-                                            <span>{social.name}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        
 
                         {/* Register Link */}
                         <div className="text-center mt-8">

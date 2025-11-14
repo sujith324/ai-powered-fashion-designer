@@ -1,6 +1,6 @@
 import { FaUser, FaEnvelope, FaPhone, FaLock, FaEye, FaEyeSlash, FaArrowRight, FaShieldAlt } from "react-icons/fa";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function RegisterPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -12,21 +12,49 @@ export default function RegisterPage() {
     });
     const [isLoading, setIsLoading] = useState(false);
 
-    const handleChange = (e) => {
+    const navigate = useNavigate();
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
     };
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        setIsLoading(false);
-        // Handle registration logic here
+
+        try {
+            const response = await fetch("http://127.0.0.1:8000/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: formData.name,
+                    email: formData.email,
+                    number: formData.mobile,
+                    password: formData.password
+                })
+            });
+
+            const data = await response.json();
+            setIsLoading(false);
+
+            if (response.ok) {
+                alert("Registration Successful 🎉");
+                navigate("/login");
+            } else {
+                alert(data.message || "Registration failed");
+            }
+
+        } catch (error) {
+            setIsLoading(false);
+            alert("Server error, try again later.");
+        }
     };
+
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-teal-900/20 flex items-center justify-center p-4">

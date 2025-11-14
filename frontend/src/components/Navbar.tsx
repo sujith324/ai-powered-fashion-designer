@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import {
     FaSun,
@@ -15,10 +15,27 @@ import { useEffect, useState } from "react";
 export default function Navbar() {
     const { theme, toggleTheme } = useTheme();
     const location = useLocation();
+    const navigate = useNavigate();
+
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-    // Handle scroll effect
+    // Detect login from localStorage
+    useEffect(() => {
+        const user = localStorage.getItem("user");
+        setIsLoggedIn(!!user);
+    }, [location.pathname]);
+
+
+    // Logout function
+    const handleLogout = () => {
+        localStorage.removeItem("user");
+        setIsLoggedIn(false);
+        navigate("/login");
+    };
+
+    // Scroll effect
     useEffect(() => {
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 10);
@@ -27,15 +44,15 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
+    // Nav items based on login status
     const navItems = [
         { path: "/", label: "Home", icon: FaHome },
-        { path: "/generate", label: "Virtual Try-On", icon: FaMagic },
-        { path: "/login", label: "Login", icon: FaUser },
-        { path: "/register", label: "Register", icon: FaUserPlus },
-    ];
+        isLoggedIn && { path: "/generate", label: "Virtual Try-On", icon: FaMagic },
+        !isLoggedIn && { path: "/login", label: "Login", icon: FaUser },
+        !isLoggedIn && { path: "/register", label: "Register", icon: FaUserPlus },
+    ].filter(Boolean) as { path: string; label: string; icon: any }[];
 
     const isActive = (path: string) => location.pathname === path;
-
 
     return (
         <>
@@ -48,11 +65,9 @@ export default function Navbar() {
             `}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center">
+
                         {/* Logo */}
-                        <Link
-                            to="/"
-                            className="flex items-center space-x-3 group"
-                        >
+                        <Link to="/" className="flex items-center space-x-3 group">
                             <div className="relative">
                                 <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 shadow-lg">
                                     <FaPalette className="text-white text-xl" />
@@ -65,7 +80,6 @@ export default function Navbar() {
                                 <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                                     AI Fashion Designer
                                 </h1>
-                                
                             </div>
                         </Link>
 
@@ -90,13 +104,27 @@ export default function Navbar() {
                                             }`} />
                                         <span>{item.label}</span>
 
-                                        {/* Hover effect */}
                                         {!isActive(item.path) && (
                                             <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
                                         )}
                                     </Link>
                                 );
                             })}
+
+                            {/* Logout Button (Desktop) */}
+                            {isLoggedIn && (
+                                <button
+                                    onClick={handleLogout}
+                                    className="
+                                        ml-2 px-4 py-3 rounded-xl font-medium text-white
+                                        bg-gradient-to-r from-red-500 to-orange-500 
+                                        shadow-lg shadow-red-500/20
+                                        hover:scale-105 transition-all duration-300
+                                    "
+                                >
+                                    Logout
+                                </button>
+                            )}
 
                             {/* Theme Toggle */}
                             <button
@@ -125,12 +153,9 @@ export default function Navbar() {
                             className="md:hidden p-3 rounded-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300"
                         >
                             <div className="w-6 h-6 flex flex-col justify-center space-y-1">
-                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transform transition-all duration-300 ${isMobileMenuOpen ? "rotate-45 translate-y-1.5" : ""
-                                    }`} />
-                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : "opacity-100"
-                                    }`} />
-                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transform transition-all duration-300 ${isMobileMenuOpen ? "-rotate-45 -translate-y-1.5" : ""
-                                    }`} />
+                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transform transition-all duration-300 ${isMobileMenuOpen ? "rotate-45 translate-y-1.5" : ""}`} />
+                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : "opacity-100"}`} />
+                                <span className={`w-full h-0.5 bg-gray-700 dark:bg-gray-300 rounded transform transition-all duration-300 ${isMobileMenuOpen ? "-rotate-45 -translate-y-1.5" : ""}`} />
                             </div>
                         </button>
                     </div>
@@ -143,6 +168,8 @@ export default function Navbar() {
                     ${isMobileMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}
                 `}>
                     <div className="px-4 py-3 space-y-2">
+
+                        {/* Mobile Nav Items */}
                         {navItems.map((item) => {
                             const Icon = item.icon;
                             return (
@@ -163,11 +190,24 @@ export default function Navbar() {
                                 </Link>
                             );
                         })}
+
+                        {/* Mobile Logout Button */}
+                        {isLoggedIn && (
+                            <button
+                                onClick={() => {
+                                    setIsMobileMenuOpen(false);
+                                    handleLogout();
+                                }}
+                                className="flex items-center space-x-3 w-full px-4 py-3 
+                                rounded-xl bg-red-500 text-white font-medium shadow-md"
+                            >
+                                <span>Logout</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </nav>
 
-            {/* Spacer for fixed nav */}
             <div className="h-20" />
         </>
     );
