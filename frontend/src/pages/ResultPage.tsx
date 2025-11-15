@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import axios from "axios";
 import { useState, useEffect } from "react";
 
@@ -46,28 +46,7 @@ export default function ResultPage() {
         }
     };
 
-    const shareImage = async () => {
-        if (!final) return;
-
-        try {
-            const response = await fetch(final);
-            const blob = await response.blob();
-            const file = new File([blob], 'ai-tryon.png', { type: 'image/png' });
-
-            if (navigator.share) {
-                await navigator.share({
-                    title: 'My AI Virtual Try-On',
-                    files: [file]
-                });
-            } else {
-                // Fallback: copy to clipboard or show message
-                await navigator.clipboard.writeText(final);
-                alert('Image link copied to clipboard!');
-            }
-        } catch (error) {
-            console.log('Sharing failed:', error);
-        }
-    };
+    
 
     if (isLoading) {
         return (
@@ -162,6 +141,8 @@ export default function ResultPage() {
 
                             {/* Action Buttons */}
                             <div className="grid grid-cols-2 gap-3 mt-6">
+
+                                {/* Download Button – Left */}
                                 <button
                                     id="download-btn"
                                     onClick={downloadImage}
@@ -183,12 +164,20 @@ export default function ResultPage() {
                                 </button>
 
                                 
+                                <Link
+                                    to="/feedback"
+                                    className="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white p-4 rounded-xl font-semibold shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl active:scale-95 flex items-center justify-center gap-2 group"
+                                >
+                                    <span className="text-lg">📝</span>
+                                    Give Feedback
+                                </Link>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
-                {/* Stats & Additional Actions */}
+                
                 <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20 dark:border-gray-700/20 animate-fade-in-up">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                         <div className="p-4">
