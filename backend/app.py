@@ -12,6 +12,7 @@ from PIL import Image
 import shutil
 from flask_cors import CORS
 
+
 import warnings
 warnings.filterwarnings("ignore")
 import os

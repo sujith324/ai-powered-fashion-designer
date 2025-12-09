@@ -2,7 +2,7 @@ import type {  FormEvent } from "react";
 import { useState } from "react";
 
 export default function FeedBack() {
-    const FORM_ID = "2df6e586-a09d-42f6-9d80-3542d093f0d8";
+    const FORM_ID = "b13202bf-a61b-4378-af33-8551352bfbb9";
 
     const [name, setName] = useState("");
     const [contact, setContact] = useState("");
@@ -36,7 +36,7 @@ export default function FeedBack() {
         setSubmitting(true);
 
         const payload: any = {
-            access_key: "2df6e586-a09d-42f6-9d80-3542d093f0d8", 
+            access_key: "b13202bf-a61b-4378-af33-8551352bfbb9", 
             // formId: FORM_ID,
             name: name.trim(),
             contact: contact.trim(),
